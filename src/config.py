@@ -7,10 +7,17 @@ load_dotenv()
 
 # --- API Keys ---
 # Try loading from Streamlit secrets first, then environment variables
-TOGETHER_API_KEY = st.secrets.get("Together_API", os.getenv("TOGETHER_API_KEY"))
-GOOGLE_API_KEY = st.secrets.get("Google_API", os.getenv("GOOGLE_API_KEY"))
-GOOGLE_CX = st.secrets.get("Google_CX", os.getenv("GOOGLE_CX"))
-OPENAI_API_KEY = st.secrets.get("Open_API", os.getenv("OPENAI_API_KEY"))
+try:
+    TOGETHER_API_KEY = st.secrets.get("Together_API", os.getenv("TOGETHER_API_KEY"))
+    GOOGLE_API_KEY = st.secrets.get("Google_API", os.getenv("GOOGLE_API_KEY"))
+    GOOGLE_CX = st.secrets.get("Google_CX", os.getenv("GOOGLE_CX"))
+    OPENAI_API_KEY = st.secrets.get("Open_API", os.getenv("OPENAI_API_KEY"))
+except (AttributeError, KeyError):
+    # Fallback if st.secrets is not available
+    TOGETHER_API_KEY = os.getenv("TOGETHER_API_KEY")
+    GOOGLE_API_KEY = os.getenv("GOOGLE_API_KEY")
+    GOOGLE_CX = os.getenv("GOOGLE_CX")
+    OPENAI_API_KEY = os.getenv("OPENAI_API_KEY")
 
 # Set Environment Variables for libraries that expect them
 if TOGETHER_API_KEY:

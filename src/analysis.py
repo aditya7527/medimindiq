@@ -3,13 +3,24 @@ import streamlit as st
 from openai import OpenAI
 from .config import TOGETHER_API_KEY, OPENAI_API_KEY
 
-# Initialize Clients
-together_client = OpenAI(
-    api_key=TOGETHER_API_KEY,
-    base_url="https://api.together.xyz/v1",
-) if TOGETHER_API_KEY else None
+# Initialize Clients with error handling
+together_client = None
+openai_client = None
 
-openai_client = OpenAI(api_key=OPENAI_API_KEY) if OPENAI_API_KEY else None
+try:
+    if TOGETHER_API_KEY:
+        together_client = OpenAI(
+            api_key=TOGETHER_API_KEY,
+            base_url="https://api.together.xyz/v1",
+        )
+except Exception as e:
+    print(f"Warning: Could not initialize Together API: {e}")
+
+try:
+    if OPENAI_API_KEY:
+        openai_client = OpenAI(api_key=OPENAI_API_KEY)
+except Exception as e:
+    print(f"Warning: Could not initialize OpenAI: {e}")
 
 def get_ai_analysis(emotion, confidence, text_input):
     """

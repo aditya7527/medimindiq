@@ -4,18 +4,39 @@ import os
 import numpy as np
 
 # Use absolute path for reliability
-MODEL_PATH = os.path.join(os.path.dirname(os.path.dirname(__file__)), "model", "text_emotion.pkl")
+# First try the standard path, then fallback to current directory
+POSSIBLE_PATHS = [
+    os.path.join(os.path.dirname(os.path.dirname(__file__)), "model", "text_emotion.pkl"),
+    os.path.join("model", "text_emotion.pkl"),
+    "model/text_emotion.pkl"
+]
+
+MODEL_PATH = None
+for path in POSSIBLE_PATHS:
+    if os.path.exists(path):
+        MODEL_PATH = path
+        break
+
+if MODEL_PATH is None:
+    # If still not found, set it to the primary path (will give useful error)
+    MODEL_PATH = POSSIBLE_PATHS[0]
 
 @st.cache_resource(show_spinner="Loading Emotion Model...")
 def load_emotion_model():
     """Loads the pre-trained emotion detection model."""
     if not os.path.exists(MODEL_PATH):
-        st.error(f"Model file not found at: {MODEL_PATH}")
+        print(f"WARNING: Model file not found at: {MODEL_PATH}")
         return None
-    return joblib.load(open(MODEL_PATH, "rb"))
+    try:
+        with open(MODEL_PATH, "rb") as f:
+            model = joblib.load(f)
+        return model
+    except Exception as e:
+        print(f"ERROR loading model: {e}")
+        return None
 
-# Load model instance
-pipe_lr = load_emotion_model()
+# Lazy initialization - model loaded on first use, not at import time
+pipe_lr = None
 
 # Manual Overrides for improved accuracy
 KEYWORD_OVERRIDES = {
@@ -47,6 +68,12 @@ def predict_emotions(text):
             "probabilities": dict {emotion: score}
         }
     """
+    global pipe_lr
+    
+    # Lazy load model on first use
+    if pipe_lr is None:
+        pipe_lr = load_emotion_model()
+    
     if pipe_lr is None:
         return {"emotion": "Error", "confidence": 0.0, "probabilities": {}}
 

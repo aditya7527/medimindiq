@@ -1,13 +1,34 @@
 import streamlit as st
 import pandas as pd
 import altair as alt
+import os
 from .config import APP_TITLE, APP_SUBTITLE, EMOTION_EMOJI_MAP
 from .utils import extract_article_content
 
 def load_css():
     """Injects the custom CSS."""
-    with open("assets/style.css") as f:
-        st.markdown(f"<style>{f.read()}</style>", unsafe_allow_html=True)
+    css_paths = ["assets/style.css", "style.css"]
+    css_content = None
+    
+    for path in css_paths:
+        try:
+            if os.path.exists(path):
+                with open(path) as f:
+                    css_content = f.read()
+                break
+        except FileNotFoundError:
+            continue
+    
+    if css_content:
+        st.markdown(f"<style>{css_content}</style>", unsafe_allow_html=True)
+    else:
+        # Minimal fallback CSS if file not found
+        st.markdown("""<style>
+        .hero-container { text-align: center; margin-bottom: 2rem; }
+        .hero-title { font-size: 2.5rem; margin: 0; }
+        .hero-subtitle { font-size: 1.1rem; color: #666; margin: 0.5rem 0; }
+        .glass-card { background: rgba(255, 255, 255, 0.1); border-radius: 10px; padding: 1.5rem; }
+        </style>""", unsafe_allow_html=True)
 
 def render_hero():
     """Renders the Hero section with title and subtitle."""
