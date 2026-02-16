@@ -1,6 +1,6 @@
 import streamlit as st
 
-print("[STARTUP] Starting app initialization...")
+print("[STARTUP] 🚀 Starting app initialization...")
 
 # Configure Page FIRST before any other Streamlit operations
 try:
@@ -11,9 +11,9 @@ try:
         layout="centered", # Better for SaaS look than wide
         initial_sidebar_state="collapsed"
     )
-    print("[STARTUP] ✓ Page config set successfully")
+    print("[STARTUP] ✅ Page config set successfully")
 except Exception as e:
-    print(f"[STARTUP] ✗ ERROR in set_page_config: {e}")
+    print(f"[STARTUP] ❌ ERROR in set_page_config: {e}")
     raise
 
 # Now import the rest of the modules
