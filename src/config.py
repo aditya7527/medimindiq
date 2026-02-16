@@ -1,29 +1,33 @@
 import os
-import streamlit as st
 from dotenv import load_dotenv
 
-# Load environment variables
+# Load environment variables FIRST, before any Streamlit imports
 load_dotenv()
 
 # --- API Keys ---
-# Try loading from Streamlit secrets first, then environment variables
-try:
-    TOGETHER_API_KEY = st.secrets.get("Together_API", os.getenv("TOGETHER_API_KEY"))
-    GOOGLE_API_KEY = st.secrets.get("Google_API", os.getenv("GOOGLE_API_KEY"))
-    GOOGLE_CX = st.secrets.get("Google_CX", os.getenv("GOOGLE_CX"))
-    OPENAI_API_KEY = st.secrets.get("Open_API", os.getenv("OPENAI_API_KEY"))
-except (AttributeError, KeyError):
-    # Fallback if st.secrets is not available
-    TOGETHER_API_KEY = os.getenv("TOGETHER_API_KEY")
-    GOOGLE_API_KEY = os.getenv("GOOGLE_API_KEY")
-    GOOGLE_CX = os.getenv("GOOGLE_CX")
-    OPENAI_API_KEY = os.getenv("OPENAI_API_KEY")
+# Use environment variables primarily, don't call st.secrets during import
+TOGETHER_API_KEY = os.getenv("TOGETHER_API_KEY")
+GOOGLE_API_KEY = os.getenv("GOOGLE_API_KEY")
+GOOGLE_CX = os.getenv("GOOGLE_CX")
+OPENAI_API_KEY = os.getenv("OPENAI_API_KEY")
 
-# Set Environment Variables for libraries that expect them
-if TOGETHER_API_KEY:
-    os.environ["TOGETHER_API_KEY"] = TOGETHER_API_KEY
-if OPENAI_API_KEY:
-    os.environ["OPENAI_API_KEY"] = OPENAI_API_KEY
+# Function to check Streamlit secrets (called at runtime, not import time)
+def get_secrets_or_env(secret_name, env_name):
+    """Get value from environment first, then try Streamlit secrets if available."""
+    # Try environment first
+    env_val = os.getenv(env_name)
+    if env_val:
+        return env_val
+    
+    # Try Streamlit secrets if in app context
+    try:
+        import streamlit as st
+        if hasattr(st, 'secrets'):
+            return st.secrets.get(secret_name)
+    except Exception:
+        pass
+    
+    return None
 
 # --- UI Constants ---
 APP_TITLE = "MediMind"
