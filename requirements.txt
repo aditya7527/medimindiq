@@ -17,3 +17,7 @@ pydub
 sounddevice
 langdetect
 watchdog
+# Deployment fixes
+setuptools
+pyarrow>=14.0.0
+protobuf>=4.25.0
