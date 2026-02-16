@@ -1,16 +1,9 @@
 import joblib
 import streamlit as st
 import os
-import sys
 import numpy as np
 
-# Debug: Log paths for troubleshooting
-print(f"[DEBUG] __file__: {__file__}")
-print(f"[DEBUG] Current working directory: {os.getcwd()}")
-print(f"[DEBUG] Python path: {sys.path[:3]}")
-
 # Use absolute path for reliability
-# First try the standard path, then fallback to current directory
 POSSIBLE_PATHS = [
     os.path.join(os.path.dirname(os.path.dirname(__file__)), "model", "text_emotion.pkl"),
     os.path.join(os.getcwd(), "model", "text_emotion.pkl"),
@@ -18,19 +11,14 @@ POSSIBLE_PATHS = [
     "model/text_emotion.pkl"
 ]
 
-print(f"[DEBUG] Checking for model at {len(POSSIBLE_PATHS)} possible paths:")
 MODEL_PATH = None
-for i, path in enumerate(POSSIBLE_PATHS):
-    exists = os.path.exists(path)
-    print(f"[DEBUG]   [{i}] {path} - {'✓ FOUND' if exists else '✗ NOT FOUND'}")
-    if exists:
+for path in POSSIBLE_PATHS:
+    if os.path.exists(path):
         MODEL_PATH = path
         break
 
 if MODEL_PATH is None:
-    # If still not found, set it to the primary path (will give useful error)
     MODEL_PATH = POSSIBLE_PATHS[0]
-    print(f"[DEBUG] Model not found in any path. Using primary path: {MODEL_PATH}")
 
 @st.cache_resource(show_spinner="Loading Emotion Model...")
 def load_emotion_model():

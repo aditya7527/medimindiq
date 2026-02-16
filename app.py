@@ -1,51 +1,21 @@
 import streamlit as st
 
-print("[STARTUP] 🚀 Starting app initialization...")
+# MUST be first - Configure Page before ANY other Streamlit operations
+st.set_page_config(
+    page_title="MediMind",
+    page_icon="🧠",
+    layout="centered",
+    initial_sidebar_state="collapsed"
+)
 
-# Configure Page FIRST before any other Streamlit operations
-try:
-    print("[STARTUP] Setting page config...")
-    st.set_page_config(
-        page_title="MediMind",
-        page_icon="🧠",
-        layout="centered", # Better for SaaS look than wide
-        initial_sidebar_state="collapsed"
-    )
-    print("[STARTUP] ✅ Page config set successfully")
-except Exception as e:
-    print(f"[STARTUP] ❌ ERROR in set_page_config: {e}")
-    raise
-
-# Now import the rest of the modules
-try:
-    print("[STARTUP] Importing UI modules...")
-    from src.ui import (
-        load_css, render_hero, render_tabs, 
-        render_input_card, render_analyze_button, 
-        render_result_card, render_insights_card
-    )
-    print("[STARTUP] ✓ UI modules imported")
-except Exception as e:
-    print(f"[STARTUP] ✗ ERROR importing UI: {e}")
-    raise
-
-try:
-    print("[STARTUP] Importing model utilities...")
-    from src.models import predict_emotions
-    print("[STARTUP] ✓ Model utilities imported")
-except Exception as e:
-    print(f"[STARTUP] ✗ ERROR importing models: {e}")
-    raise
-
-try:
-    print("[STARTUP] Importing analysis utilities...")
-    from src.analysis import get_ai_analysis
-    print("[STARTUP] ✓ Analysis imported")
-except Exception as e:
-    print(f"[STARTUP] ✗ ERROR importing analysis: {e}")
-    raise
-
-print("[STARTUP] ✓ All imports successful!")
+# Import modules after page config
+from src.ui import (
+    load_css, render_hero, render_tabs, 
+    render_input_card, render_analyze_button, 
+    render_result_card, render_insights_card
+)
+from src.models import predict_emotions
+from src.analysis import get_ai_analysis
 
 def main():
     try:
